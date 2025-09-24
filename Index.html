@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo Completo de Animes</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: white;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ff8e8e 100%);
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .subtitle {
+            color: #2c2c54;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+        
+        /* BARRA DE BÚSQUEDA */
+        .search-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 1.5rem;
+            margin: 1rem auto;
+            max-width: 1200px;
+            border-radius: 15px;
+            border: 2px solid #4ecdc4;
+        }
+        
+        .search-box {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        #searchInput {
+            flex: 1;
+            min-width: 250px;
+            padding: 0.8rem 1.2rem;
+            border: none;
+            border-radius: 25px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            font-size: 1rem;
+            outline: none;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        #searchInput:focus {
+            box-shadow: 0 2px 15px rgba(78, 205, 196, 0.5);
+        }
+        
+        .genre-filters {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 1rem;
+        }
+        
+        .genre-btn {
+            padding: 0.5rem 1.2rem;
+            border: 2px solid;
+            border-radius: 20px;
+            background: transparent;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        .genre-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .genre-btn.active {
+            color: #1a1a2e;
+        }
+        
+        /* COLORES POR GÉNERO */
+        .genre-btn[data-genre="all"] { border-color: #4ecdc4; background: #4ecdc4; color: #1a1a2e; }
+        .genre-btn[data-genre="accion"] { border-color: #ff6b6b; }
+        .genre-btn[data-genre="accion"]:hover,
+        .genre-btn[data-genre="accion"].active { background: #ff6b6b; color: #1a1a2e; }
+        
+        .genre-btn[data-genre="harem"] { border-color: #ff9ff3; }
+        .genre-btn[data-genre="harem"]:hover,
+        .genre-btn[data-genre="harem"].active { background: #ff9ff3; color: #1a1a2e; }
+        
+        .genre-btn[data-genre="aventura"] { border-color: #54a0ff; }
+        .genre-btn[data-genre="aventura"]:hover,
+        .genre-btn[data-genre="aventura"].active { background: #54a0ff; color: #1a1a2e; }
+        
+        .genre-btn[data-genre="comedia"] { border-color: #feca57; }
+        .genre-btn[data-genre="comedia"]:hover,
+        .genre-btn[data-genre="comedia"].active { background: #feca57; color: #1a1a2e; }
+        
+        .genre-btn[data-genre="romance"] { border-color: #ff9f43; }
+        .genre-btn[data-genre="romance"]:hover,
+        .genre-btn[data-genre="romance"].active { background: #ff9f43; color: #1a1a2e; }
+        
+        .genre-section {
+            margin: 2rem auto;
+            max-width: 1200px;
+            padding: 0 1rem;
+        }
+        
+        .genre-title {
+            font-size: 2.2rem;
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            border-radius: 10px;
+            text-align: center;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .genre-accion .genre-title { background: linear-gradient(135deg, #ff6b6b, #ff8e8e); }
+        .genre-harem .genre-title { background: linear-gradient(135deg, #ff9ff3, #f368e0); }
+        .genre-aventura .genre-title { background: linear-gradient(135deg, #54a0ff, #2e86de); }
+        .genre-comedia .genre-title { background: linear-gradient(135deg, #feca57, #ff9f43); }
+        .genre-romance .genre-title { background: linear-gradient(135deg, #ff9f43, #ee5a24); }
+        
+        .anime-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+        
+        .anime-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 1.5rem;
+            border: 2px solid;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+        
+        .anime-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+        }
+        
+        .genre-accion .anime-card { border-color: #ff6b6b; }
+        .genre-harem .anime-card { border-color: #ff9ff3; }
+        .genre-aventura .anime-card { border-color: #54a0ff; }
+        .genre-comedia .anime-card { border-color: #feca57; }
+        .genre-romance .anime-card { border-color: #ff9f43; }
+        
+        /* NUEVOS ESTILOS PARA IMÁGENES */
+        .anime-image {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            border: 3px solid;
+            transition: transform 0.3s ease;
+        }
+        
+        .anime-card:hover .anime-image {
+            transform: scale(1.05);
+        }
+        
+        .genre-accion .anime-image { border-color: #ff6b6b; }
+        .genre-harem .anime-image { border-color: #ff9ff3; }
+        .genre-aventura .anime-image { border-color: #54a0ff; }
+        .genre-comedia .anime-image { border-color: #feca57; }
+        .genre-romance .anime-image { border-color: #ff9f43; }
+        
+        .anime-content {
+            padding: 0 0.5rem;
+        }
+        
+        .anime-name {
+            font-size: 1.4rem;
+            margin-bottom: 0.5rem;
+            color: #4ecdc4;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+        }
+        
+        .anime-details {
+            color: #ddd;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        
+        .anime-summary {
+            margin: 1rem 0;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            color: #ccc;
+        }
+        
+        .anime-link {
+            display: inline-block;
+            background: linear-gradient(135deg, #4ecdc4, #44a08d);
+            color: white;
+            padding: 0.7rem 1.5rem;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            text-align: center;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .anime-link:hover {
+            background: linear-gradient(135deg, #44a08d, #4ecdc4);
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(78, 205, 196, 0.4);
+        }
+        
+        footer {
+            background: linear-gradient(135deg, #2c2c54, #40407a);
+            text-align: center;
+            padding: 2rem;
+            margin-top: 3rem;
+            border-top: 3px solid #4ecdc4;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        @media (max-width: 768px) {
+            .anime-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .genre-title {
+                font-size: 1.8rem;
+            }
+            
+            .search-box {
+                flex-direction: column;
+            }
+            
+            #searchInput {
+                min-width: 100%;
+            }
+            
+            .anime-image {
+                height: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🎌 Catálogo de Animes</h1>
+        <p class="subtitle">Encuentra tu anime favorito al instante</p>
+    </header>
+
+    <!-- BARRA DE BÚSQUEDA Y FILTROS -->
+    <div class="search-container">
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="🔍 Buscar anime por nombre...">
+        </div>
+        <div class="genre-filters">
+            <button class="genre-btn active" data-genre="all">Todos</button>
+            <button class="genre-btn" data-genre="accion">🔥 Acción</button>
+            <button class="genre-btn" data-genre="harem">💕 Harem</button>
+            <button class="genre-btn" data-genre="aventura">🗺️ Aventura</button>
+            <button class="genre-btn" data-genre="comedia">😂 Comedia</button>
+            <button class="genre-btn" data-genre="romance">💖 Romance</button>
+        </div>
+    </div>
+
+    <!-- SECCIÓN ACCIÓN -->
+    <section class="genre-section genre-accion" data-genre="accion">
+        <h2 class="genre-title">🔥 Acción</h2>
+        <div class="anime-grid">
+            <div class="anime-card">
+                <img src="https://cdn.myanimelist.net/images/anime/10/47347.jpg" alt="Attack on Titan" class="anime-image">
+                <div class="anime-content">
+                    <h3 class="anime-name">Attack on Titan</h3>
+                    <div class="anime-details">📺 Capítulos: 87 | Temporadas: 4</div>
+                    <p class="anime-summary">En un mundo sitiado por gigantes devoradores de humanos, Eren y sus amigos luchan por la supervivencia.</p>
+                    <a href="https://jkanime.net/shingeki-no-kyojin/" class="anime-link" target="_blank">Ver Anime</a>
+                </div>
+            </div>
+            
+            <div class="anime-card">
+                <img src="https://cdn.myanimelist.net/images/anime/10/78745.jpg" alt="My Hero Academia" class="anime-image">
+                <div class="anime-content">
+                    <h3 class="anime-name">My Hero Academia</h3>
+                    <div class="anime-details">📺 Capítulos: 113 | Temporadas: 6</div>
+                    <p class="anime-summary">En un mundo lleno de personas con superpoderes, un joven sin poderes sueña con ser héroe.</p>
+                    <a href="https://jkanime.net/boku-no-hero-academia/" class="anime-link" target="_blank">Ver Anime</a>
+                </div>
+            </div>
+            
+            <div class="anime-card">
+                <img src="https://cdn.myanimelist.net/images/anime/12/76049.jpg" alt="One Punch Man" class="anime-image">
+                <div class="anime-content">
+                    <h3 class="anime-name">One Punch Man</h3>
+                    <div class="anime-details">📺 Capítulos: 24 | Temporadas: 2</div>
+                    <p class="anime-summary">Saitama derrota a cualquier enemigo con un solo golpe, pero busca un verdadero desafío.</p>
+                    <a href="https://jkanime.net/one-punch-man/" class="anime-link" target="_blank">Ver Anime</a>
+                </div>
+            </div>
+            
+            <div class="anime-card">
+                <img src="https://cdn.myanimelist.net/images/anime/1286/99889.jpg" alt="Demon Slayer" class="anime-image">
+                <div class="anime-content">
+                    <h3 class="anime-name">Demon Slayer</h3>
+                    <div class="anime-details">📺 Capítulos: 26 | Temporadas: 2</div>
+                    <p class="anime-summary">Tanjiro se convierte en cazador de demonios para salvar a su hermana transformada en demonio.</p>
+                    <a href="https://jkanime.net/kimetsu-no-yaiba/" class="anime-link" target="_blank">Ver Anime</a>
+                </div>
+            </div>
+            
+            <div class="anime-card">
+                <img src="https://cdn.myanimelist.net/images/anime/13/17405.jpg" alt="Naruto" class="anime-image">
+                <div class="anime-content">
+                    <h3 class="anime-name">Naruto</h3>
+                    <div class="anime-details">📺 Capítulos: 220 | Temporadas: 9</div>
+                    <p class="anime-summary">Naruto busca reconocimiento y sueña con ser el líder ninja de su aldea.</p>
+                    <a href="https://jkanime.net/naruto/" class="anime-link" target="_blank">Ver Anime</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECCIÓN HAREM -->
+    <section class="genre-section genre-harem" data-genre="harem">
+        <h2 class="genre-title">💕 Harem</h2>
+        <div class="anime-grid">
+            <div class="anime-card">
+                <img src="https://cdn.myanimelist.net/images/anime/1331/111940.jpg" alt="High School DxD" class="anime-image">
+                <div class="anime-content">
+                    <h3 class="anime-name">High School DxD</h3>
+                    <div class="anime-details">📺 Capítulos: 48 | Temporadas: 4</div>
+                    <p class="anime-summary">Issei es revivido por una demonio tras ser asesinado y se une a su grupo.</p>
+                    <a href="https://www.jdkanime.com/anime/high-school-dxd" class="anime-link" target="_blank">Ver Anime</a>
+                </div>
+            </div>
+            
+            <div class="anime-card">
+                <img src="https://cdn.myanimelist.net/images/anime/1815/110722.jpg" alt="The Quintessential Quintuplets" class="anime-image">
+                <div class="anime-content">
+                    <h3 class="anime-name">The Quintessential Quintuplets</h3>
+                    <div class="anime-details">📺 Capítulos: 24 | Temporadas: 2</div>
+                    <p class="anime-summary">Un tutor debe ayudar a cinco hermanas quintillizas con personalidades distintas.</p>
+                    <a href="https://www.jdkanime.com/anime/the-quintessential-quintuplets" class="anime-link" target="_blank">Ver Anime</a>
+                </div>
+            </div>
+            
+            <div class="anime-card">
+                <img src="https://cdn.myanimelist.net/images/anime/5/85435.jpg" alt="Nisekoi" class="anime-image">
+                <div class="anime-content">
+                    <h3 class="anime-name">Nisekoi</h3>
+                    <div class="anime-details">📺 Capítulos: 32 | Temporadas: 2</div>
+                    <p class="anime-summary">Una falsa relación entre dos herederos de bandas rivales para evitar conflictos.</p>
+                    <a href="https://www.jdkanime.com/anime/nisekoi" class="anime-link" target="_blank">Ver Anime</a>
+                </div>
+            </div>
+            
+            <div class="anime-card">
+                <img src="https://cdn.myanimelist.net/images/anime/5/19990.jpg" alt="Date A Live" class="anime-image">
+                <div class="anime-content">
+                    <h3 class="anime-name">Date A Live</h3>
+                    <div class="anime-details">📺 Capítulos: 36 | Temporadas: 3</div>
+                    <p class="anime-summary">Shido debe sellar poderes de espíritus femeninos mediante besos para salvar el mundo.</p>
+                    <a href="https://www.jdkanime.com/anime/date-a-live" class="anime-link" target="_blank">Ver Anime</a>
+                </div>
+            </div>
+            
+            <div class="anime-card">
+                <img src="https://cdn.myanimelist.net/images/anime/1016/99863.jpg" alt="We Never Learn" class="anime-image">
+                <div class="anime-content">
+                    <h3 class="anime-name">We Never Learn</h3>
+                    <div class="anime-details">📺 Capítulos: 26 | Temporadas: 2</div>
+                    <p class="anime-summary">Un estudiante tutoriza a tres genias con dificultades en materias fuera de su especialidad.</p>
+                    <a href="https://www.jdkanime.com/anime/we-never-learn" class="anime-link" target="_blank">Ver Anime</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECCIÓN AVENTURA -->
+    <section class="genre-section genre-aventura" data-genre="aventura">
+        <h2 class="genre-title">🗺️ Aventura</h2>
+        <div class="anime-grid">
+            <div class="anime-card">
+                <img src="https://cdn.myanimelist.net/images/anime/6/73245.jpg" alt="One Piece" class="anime-image">
+                <div class="anime-content">
+                    <h3 class="anime-name">One Piece</h3>
+                    <div class="anime-details">📺 Capítulos: 1126 | Temporadas: 21</div>
+                    <p class="anime-summary">Luffy y su tripulación buscan el tesoro legendario One Piece en un mundo de piratas.</p>
+                    <a href="https://www.jdkanime.com/anime/one-piece" class="anime-link" target="_blank">Ver Anime</a>
+                </div>
+            </div>
+            
+            <div class="anime-card">
+                <img src="https://cdn.myanimelist.net/images/anime/11/36737.jpg" alt="Hunter x Hunter" class="anime-image">
+                <div class="anime-content">
+                    <h3 class="anime-name">Hunter x Hunter</h3>
+                    <div class="anime-details">📺 Capítulos: 148 | Temporadas: 6</div>
+                    <p class="anime-summary">Gon busca a su padre, cazador legendario, mientras enfrenta desafíos y enemigos.</p>
+                    <a href="https://www.jdkanime.com/anime/hunter-x-hunter" class="anime-link" target="_blank">Ver Anime</a>
+                </div>
+            </div>
+            
+            <div class="anime-card">
+                <img src="https://cdn.myanimelist.net/images/anime/11/39717.jpg" alt="Sword Art Online" class="anime-image">
+                <div class="anime-content">
+                    <h3 class="anime-name">Sword Art Online</h3>
+                    <div class="anime-details">📺 Capítulos: 96 | Temporadas: 4</div>
+                    <p class="anime-summary">Jugadores quedan atrapados en un MMORPG donde morir en el juego significa morir en la vida real.</p>
+                    <a href="https://www.jdkanime.com/anime/sword-art-online" class="anime-link" target="_blank">Ver Anime</a>
+                </div>
+            </div>
+            
+            <div class="anime-card">
+                <img src="https://cdn.myanimelist.net/images/anime/6/86733.jpg" alt="Made in Abyss" class="anime-image">
+                <div class="anime-content">
+                    <h3 class="anime-name">Made in Abyss</h3>
+                    <div class="anime-details">📺 Capítulos: 13 | Temporadas: 1</div>
+                    <p class="anime-summary">Una niña y un robot descienden a un abismo lleno de misterios y peligros.</p>
+                    <a href="https://www.jdkanime.com/anime/made-in-abyss" class="anime-link" target="_blank">Ver Anime</a>
+                </div>
+            </div>
+            
+            <div class="anime-card">
+                <img src="https://cdn.myanimelist.net/images/anime/11/42773.jpg" alt="Magi: The Labyrinth of Magic" class="anime-image">
+                <div class="anime-content">
+                    <h3 class="anime-name">Magi: The Labyrinth of Magic</h3>
+                    <div class="anime-details">📺 Capítulos: 50 | Temporadas: 2</div>
+                    <p class="anime-summary">Un joven mago explora mazmorras y descubre secretos del mundo.</p>
+                    <a href="https://www.jdkanime.com/anime/magi-the-labyrinth-of-magic" class="anime-link" target="_blank">Ver Anime</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECCIÓN COMEDIA -->
+    <section class="genre-section genre-comedia" data-genre="comedia">
+        <h2 class="genre-title">😂 Comedia</h2>
+        <div class="anime-grid">
+            <div class="anime-card">
+                <img src="https://cdn.myanimelist.net/images/anime/3/83528.jpg" alt="Gintama" class="anime-image">
+                <div class="anime-content">
+                    <h3 class="anime-name">Gintama</h3>
+                    <div class="anime-details">📺 Capítulos: 367 | Temporadas: 8</div>
+                    <p class="anime-summary">Un samurái en un Japón invadido por alienígenas vive aventuras absurdas y cómicas.</p>
+                    <a href="https://www.jdkanime.com/anime/gintama" class="anime-link" target="_blank">Ver Anime</a>
+                </div>
+            </div>
+            
+            <div class="anime-card">
+                <img src="https://cdn.myanimelist.net/images/anime/8/77831.jpg" alt="KonoSuba" class="anime-image">
+                <div class="anime-content">
+                    <h3 class="anime-name">KonoSuba</h3>
+                    <div class="anime-details">📺 Capítulos: 20 | Temporadas: 3</div>
+                    <p class="anime-summary">Un joven muere y es enviado a un mundo fantástico con compañeros excéntricos.</p>
+                    <a href="https://www.jdkanime.com/anime/konosuba" class="anime-link" target="_blank">Ver Anime</a>
+                </div>
+            </div>
+            
+            <div class="anime-card">
+                <img src="https://cdn.myanimelist.net/images/anime/5/88049.jpg" alt="Saiki Kusuo no Psi-nan" class="anime-image">
+                <div class="anime-content">
+                    <h3 class="anime-name">Saiki Kusuo no Psi-nan</h3>
+                    <div class="anime-details">📺 Capítulos: 120 | Temporadas: 4</div>
+                    <p class="anime-summary">Un estudiante con poderes psíquicos intenta llevar una vida normal en medio de locuras.</p>
+                    <a href="https://www.jdkanime.com/anime/saiki-kusuo-no-psi-nan" class="anime-link" target="_blank">Ver Anime</a>
+                </div>
+            </div>
+            
+            <div class="anime-card">
+                <img src="https://cdn.myanimelist.net/images/anime/3/76493.jpg" alt="Nichijou" class="anime-image">
+                <div class="anime-content">
+                    <h3 class="anime-name">Nichijou</h3>
+                    <div class="anime-details">📺 Capítulos: 26 | Temporadas: 1</div>
+                    <p class="anime-summary">Una comedia surrealista sobre la vida diaria de estudiantes y situaciones absurdas.</p>
+                    <a href="https://www.jdkanime.com/anime/nichijou" class="anime-link" target="_blank">Ver Anime</a>
+                </div>
+            </div>
+            
+            <div class="anime-card">
+                <img src="https://cdn.myanimelist.net/images/anime/6/85469.jpg" alt="The Devil is a Part-Timer!" class="anime-image">
+                <div class="anime-content">
+                    <h3 class="anime-name">The Devil is a Part-Timer!</h3>
+                    <div class="anime-details">📺 Capítulos: 13 | Temporadas: 1</div>
+                    <p class="anime-summary">El rey demonio trabaja en un restaurante de comida rápida en nuestro mundo.</p>
+                    <a href="https://www.jdkanime.com/anime/the-devil-is-a-part-timer" class="anime-link" target="_blank">Ver Anime</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECCIÓN ROMANCE -->
+    <section class="genre-section genre-romance" data-genre="romance">
+        <h2 class="genre-title">💖 Romance</h2>
+        <div class="anime-grid">
+            <div class="anime-card">
+                <img src="https://cdn.myanimelist.net/images/anime/3/67177.jpg" alt="Your Lie in April" class="anime-image">
+                <div class="anime-content">
+                    <h3 class="anime-name">Your Lie in April</h3>
+                    <div class="anime-details">📺 Capítulos: 22 | Temporadas: 1</div>
+                    <p class="anime-summary">Un prodigio del piano recupera la inspiración y el amor gracias a una violinista.</p>
+                    <a href="https://www.jdkanime.com/anime/your-lie-in-april" class="anime-link" target="_blank">Ver Anime</a>
+                </div>
+            </div>
+            
+            <div class="anime-card">
+                <img src="https://cdn.myanimelist.net/images/anime/13/22058.jpg" alt="Clannad" class="anime-image">
+                <div class="anime-content">
+                    <h3 class="anime-name">Clannad</h3>
+                    <div class="anime-details">📺 Capítulos: 23 | Temporadas: 1</div>
+                    <p class="anime-summary">Un joven introvertido aprende sobre amistad y familia tras conocer a varias chicas.</p>
+                    <a href="https://www.jdkanime.com/anime/clannad" class="anime-link" target="_blank">Ver Anime</a>
+                </div>
+            </div>
+            
+            <div class="anime-card">
+                <img src="https://cdn.myanimelist.net/images/anime/13/22128.jpg" alt="Toradora!" class="anime-image">
+                <div class="anime-content">
+                    <h3 class="anime-name">Toradora!</h3>
+                    <div class="anime-details">📺 Capítulos: 25 | Temporadas: 1</div>
+                    <p class="anime-summary">Dos estudiantes con personalidades fuertes se ayudan para conquistar a sus amores.</p>
+                    <a href="https://www.jdkanime.com/anime/toradora" class="anime-link" target="_blank">Ver Anime</a>
+                </div>
+            </div>
+            
+            <div class="anime-card">
+                <img src="https://cdn.myanimelist.net/images/anime/1085/138033.jpg" alt="Fruits Basket" class="anime-image">
+                <div class="anime-content">
+                    <h3 class="anime-name">Fruits Basket</h3>
+                    <div class="anime-details">📺 Capítulos: 63 | Temporadas: 3</div>
+                    <p class="anime-summary">Una chica descubre la maldición de una familia que se transforma en animales del zodiaco.</p>
+                    <a href="https://www.jdkanime.com/anime/fruits-basket" class="anime-link" target="_blank">Ver Anime</a>
+                </div>
+            </div>
+            
+            <div class="anime-card">
+                <img src="https://cdn.myanimelist.net/images/anime/13/21666.jpg" alt="Lovely★Complex" class="anime-image">
+                <div class="anime-content">
+                    <h3 class="anime-name">Lovely★Complex</h3>
+                    <div class="anime-details">📺 Capítulos: 24 | Temporadas: 1</div>
+                    <p class="anime-summary">Una pareja con diferencias de altura intenta superar obstáculos para estar juntos.</p>
+                    <a href="https://www.jdkanime.com/anime/lovely-complex" class="anime-link" target="_blank">Ver Anime</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>🎬 Catálogo de Animes - Todos los derechos reservados a sus respectivos creadores</p>
+        <p>📧 Para sugerencias: contacto@animes.com</p>
+    </footer>
+
+    <script>
+        // FUNCIONALIDAD DEL BUSCADOR Y FILTROS
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchInput = document.getElementById('searchInput');
+            const genreButtons = document.querySelectorAll('.genre-btn');
+            const genreSections = document.querySelectorAll('.genre-section');
+            const animeCards = document.querySelectorAll('.anime-card');
+
+            // Función para filtrar animes
+            function filterAnimes() {
+                const searchTerm = searchInput.value.toLowerCase();
+                const activeGenre = document.querySelector('.genre-btn.active').dataset.genre;
+
+                genreSections.forEach(section => {
+                    let sectionVisible = false;
+                    const cards = section.querySelectorAll('.anime-card');
+
+                    cards.forEach(card => {
+                        const animeName = card.querySelector('.anime-name').textContent.toLowerCase();
+                        const matchesSearch = animeName.includes(searchTerm);
+                        const matchesGenre = activeGenre === 'all' || section.dataset.genre === activeGenre;
+
+                        if (matchesSearch && matchesGenre) {
+                            card.style.display = 'block';
+                            sectionVisible = true;
+                        } else {
+                            card.style.display = 'none';
+                        }
+                    });
+
+                    // Mostrar/ocultar sección según si tiene cards visibles
+                    section.style.display = sectionVisible ? 'block' : 'none';
+                });
+            }
+
+            // Event listeners
+            searchInput.addEventListener('input', filterAnimes);
+
+            genreButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    genreButtons.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    filterAnimes();
+                });
+            });
+
+            // Filtrar al cargar la página
+            filterAnimes();
+        });
+    </script>
+</body>
+</html>
